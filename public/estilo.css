@@ -119,6 +119,9 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; }
 .formulario label { display: flex; flex-direction: column; font-weight: 600; gap: .25rem; }
 .formulario small { font-weight: 400; color: var(--suave); }
 .formulario label.opcao { flex-direction: row; align-items: center; flex-wrap: wrap; gap: .5rem; font-weight: 400; }
+/* Caixa de seleção sempre ao lado do texto, mesmo em telas estreitas */
+.formulario label.opcao { flex-wrap: nowrap; align-items: flex-start; }
+.formulario label.opcao > input { flex: none; margin-top: .2rem; }
 fieldset { border: 1px solid var(--borda); border-radius: 8px; }
 .botoes { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; }
 .rolagem { overflow-x: auto; }
@@ -170,6 +173,12 @@ input[type=radio] { width: 1.15rem; height: 1.15rem; }
   body, .ficha, .topico { background: #fff; color: #000; }
   .area { width: 100%; }
 }
+
+/* Campo de senha com botão para mostrar */
+.campo-senha { display: flex; gap: .4rem; }
+.campo-senha input { flex: 1; min-width: 0; }
+.mostrar-senha { font: inherit; font-size: .9rem; font-weight: 600; background: var(--papel); color: var(--link); border: 1px solid var(--borda); border-radius: 8px; padding: 0 .7rem; cursor: pointer; white-space: nowrap; min-height: 42px; }
+.dica { font-size: .88rem; color: var(--suave); margin-top: -.4rem; }
 
 /* Nome de quem está logado */
 .usuario-logado { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

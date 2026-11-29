@@ -40,6 +40,9 @@ export function formatarTexto(texto) {
   return saida.join('\n');
 }
 
+// Nome de arquivo seguro a partir de um título.
+export const nomeDeArquivo = (titulo) => String(titulo).replace(/[\\/:*?"<>|\x00-\x1F]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100) || 'material';
+
 export function linkSeguro(valor) {
   try {
     const u = new URL(String(valor).trim());

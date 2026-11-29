@@ -22,11 +22,26 @@ document.addEventListener('click', (e) => {
   }
 });
 
-document.addEventListener('change', (e) => {
-  if (!e.target.matches('[data-mostrar-senha]')) return;
-  const campo = e.target.form.elements.senha;
-  campo.type = e.target.checked ? 'text' : 'password';
-});
+// Botão "Mostrar senha" ao lado de cada campo de senha.
+for (const campo of document.querySelectorAll('input[type=password]')) {
+  const caixa = document.createElement('span');
+  caixa.className = 'campo-senha';
+  campo.replaceWith(caixa);
+  const botao = document.createElement('button');
+  botao.type = 'button';
+  botao.className = 'mostrar-senha';
+  const mostrar = (visivel) => {
+    campo.type = visivel ? 'text' : 'password';
+    botao.textContent = visivel ? '🙈 Ocultar' : '👁 Mostrar';
+    botao.setAttribute('aria-label', visivel ? 'Ocultar a senha' : 'Mostrar a senha');
+    botao.setAttribute('aria-pressed', String(visivel));
+  };
+  botao.addEventListener('click', () => mostrar(campo.type === 'password'));
+  // Ao enviar, a senha volta a ficar oculta (evita que o navegador a guarde como texto comum).
+  campo.form?.addEventListener('submit', () => mostrar(false));
+  mostrar(false);
+  caixa.append(campo, botao);
+}
 
 // Impede o zoom com dois dedos (o iPhone ignora a configuração da página, por isso é preciso isto também).
 const semZoom = (e) => { if (e.type !== 'touchmove' || e.touches.length > 1) e.preventDefault(); };

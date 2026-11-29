@@ -9,15 +9,12 @@ const csrf = (sessao) => `<input type="hidden" name="csrf" value="${esc(sessao.c
 const erros = (lista) => lista?.length
   ? `<div class="alerta erro" role="alert">${lista.map((e) => `<p>${esc(e)}</p>`).join('')}</div>` : '';
 
-const mostrarSenha = '<label class="opcao"><input type="checkbox" data-mostrar-senha> Mostrar senha</label>';
-
 export const login =({ erro } = {}) => paginaSimples('Entrar', `
   <h1>Área do administrador</h1>
   ${erros(erro && [erro])}
   <form method="post" action="/admin/entrar" class="formulario">
     <label>Usuário <input name="usuario" autocomplete="username" required autofocus></label>
     <label>Senha <input type="password" name="senha" autocomplete="current-password" required></label>
-    ${mostrarSenha}
     <button class="botao">Entrar</button>
   </form>
   <p><a href="/">← Voltar ao site</a></p>`);
@@ -31,7 +28,6 @@ export const instalar = ({ erro, email = '', usuario = '' } = {}) => paginaSimpl
     <label>Usuário <input name="usuario" value="${esc(usuario)}" autocomplete="username" required minlength="3"></label>
     <label>Senha (mínimo de ${SENHA_MINIMA} caracteres)
       <input type="password" name="senha" autocomplete="new-password" required minlength="${SENHA_MINIMA}"></label>
-    ${mostrarSenha}
     <button class="botao">Criar conta</button>
   </form>`);
 

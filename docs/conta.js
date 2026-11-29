@@ -128,6 +128,10 @@
     });
     const voltar = () => encodeURIComponent(location.href.split(/[?#]/)[0]);
     const retorno = new URLSearchParams(location.hash.slice(1));
+    // O link do e-mail pode abrir nesta mesma aba, mudando só o "#": recarrega para tratá-lo.
+    window.addEventListener('hashchange', () => {
+      if (/access_token|error/.test(location.hash)) location.reload();
+    });
 
     if (!configurado) $('#sem-supabase').hidden = false;
     else if (retorno.get('type') === 'recovery' && retorno.get('access_token')) $('#form-senha').hidden = false;
@@ -330,8 +334,16 @@
       { className: 'vazio', textContent: 'Nenhum material encontrado com esses filtros.', hidden: true });
     const relacionadas = Object.assign(document.createElement('p'), { className: 'alerta', hidden: true });
     filtros.after(relacionadas, semResultado);
+    const limpar = Object.assign(document.createElement('button'),
+      { type: 'button', className: 'botao claro', textContent: 'Limpar filtros', hidden: true });
+    filtros.append(limpar);
+    limpar.addEventListener('click', () => {
+      for (const campo of filtros.elements) if (campo.name) campo.value = '';
+      filtrar();
+    });
     const filtrar = () => {
       const valor = (n) => filtros.elements[n]?.value || '';
+      limpar.hidden = ![...filtros.elements].some((campo) => campo.name && campo.value);
       const termos = normalizar(valor('q')).split(/\s+/).filter(Boolean);
       let visiveis = 0;
       const cartoes = document.querySelectorAll('.grade .cartao');

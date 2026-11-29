@@ -1,5 +1,5 @@
 import { SECOES, secaoPorSlug } from '../config.js';
-import { esc, formatarTexto, formatarData, formatarTamanho, enderecoIncorporado, linkSeguro } from '../util.js';
+import { esc, formatarTexto, formatarData, formatarTamanho, enderecoIncorporado, linkSeguro, nomeDeArquivo } from '../util.js';
 import { paginaPublica } from './layout.js';
 import { AREAS, PUBLICOS, PRINCIPIOS, areaPorSlug } from '../areas.js';
 import { CRITERIOS, ESCALA, PERFIS, ABERTAS } from '../avaliacao.js';
@@ -164,8 +164,10 @@ export function detalhe({ ajustes, c, arquivos, rascunho }) {
       ${c.resumo ? `<p class="lead">${esc(c.resumo)}</p>` : ''}
       ${ficha.length ? `<dl class="ficha">${ficha.map(([nome, valor]) => `<dt>${nome}</dt><dd>${esc(valor)}</dd>`).join('')}</dl>` : ''}
       ${c.texto ? `<p class="botoes nao-imprimir">
-        <a class="botao" href="/conteudo/${c.id}/baixar">⬇ Baixar em Word</a>
-        <button type="button" class="botao claro" data-acao="imprimir">🖨 Imprimir ou salvar em PDF</button></p>` : ''}
+        <a class="botao" href="/conteudo/${c.id}/baixar" download="${esc(nomeDeArquivo(c.titulo))}.docx">⬇ Baixar em Word</a>
+        <button type="button" class="botao claro" data-acao="imprimir">🖨 Imprimir ou salvar em PDF</button></p>
+      <p class="dica nao-imprimir">O arquivo Word abre no Microsoft Word, no LibreOffice (gratuito) ou no Google Docs.
+        Se o computador não tiver nenhum deles, use “Imprimir ou salvar em PDF”.</p>` : ''}
       ${video ? `<details class="topico nao-imprimir"><summary>▶ Carregar vídeo (consome dados de internet)</summary>
         <div class="video"><iframe src="${esc(video)}" title="Vídeo: ${esc(c.titulo)}" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="lazy"></iframe></div>
         <p><a href="${esc(linkSeguro(c.video_url))}" target="_blank" rel="noopener noreferrer">Abrir o vídeo no site de origem ↗</a></p></details>` : ''}

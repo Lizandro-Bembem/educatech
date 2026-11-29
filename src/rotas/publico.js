@@ -6,7 +6,7 @@ import { ErroHttp, enviarHtml, enviarArquivo, redirecionar, lerFormulario, ipDe 
 import { AREAS, PUBLICOS, areaPorSlug, topicos } from '../areas.js';
 import { avaliacaoAberta, registrar } from '../avaliacao.js';
 import { gerarDocx } from '../docx.js';
-import { normalizar } from '../util.js';
+import { normalizar, nomeDeArquivo } from '../util.js';
 import * as telas from '../views/publico.js';
 
 const POR_PAGINA = 24;
@@ -66,7 +66,7 @@ export function wordDe(c) {
 
 async function baixarWord(res, c) {
   const dados = await wordDe(c);
-  const nome = c.titulo.replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 100).trim();
+  const nome = nomeDeArquivo(c.titulo);
   res.writeHead(200, {
     'Content-Type': TIPOS.docx,
     'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(`${nome}.docx`)}`,
