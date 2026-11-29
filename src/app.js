@@ -5,6 +5,7 @@ import { ErroHttp, cabecalhosSeguranca, cookies, enviarHtml } from './http.js';
 import { rotaPublica } from './rotas/publico.js';
 import { rotaAdmin } from './rotas/admin.js';
 import { erro as telaErro } from './views/publico.js';
+import { inserirModelos } from './modelos.js';
 
 async function atender(req, res) {
   cabecalhosSeguranca(res);
@@ -25,6 +26,7 @@ async function atender(req, res) {
 }
 
 export function criarServidor() {
+  inserirModelos();
   const servidor = http.createServer(atender);
   servidor.requestTimeout = 15 * 60 * 1000; // envios grandes em conexões lentas
   return servidor;

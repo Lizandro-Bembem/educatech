@@ -22,6 +22,8 @@ export function iguais(a, b) {
   return crypto.timingSafeEqual(Buffer.from(sha256(String(a))), Buffer.from(sha256(String(b))));
 }
 
+export const emailValido = (e) => e.length <= 200 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+
 export const existeAdmin = () => Boolean(db.prepare('SELECT 1 FROM usuarios').get());
 
 export function criarSessao(usuarioId) {
@@ -34,7 +36,7 @@ export function criarSessao(usuarioId) {
 
 export function lerSessao(token) {
   if (!token) return null;
-  return db.prepare(`SELECT s.token_hash, s.csrf, u.id AS usuario_id, u.usuario, u.senha
+  return db.prepare(`SELECT s.token_hash, s.csrf, u.id AS usuario_id, u.usuario, u.senha, u.email
     FROM sessoes s JOIN usuarios u ON u.id = s.usuario_id
     WHERE s.token_hash = ? AND s.expira > ?`).get(sha256(token), Date.now()) || null;
 }

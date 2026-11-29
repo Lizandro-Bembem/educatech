@@ -1,13 +1,13 @@
 import fs from 'node:fs';
 import { crc32 } from 'node:zlib';
 
-// Gerador de ZIP mínimo (sem compressão), usado na cópia de segurança.
+// Gerador de ZIP mínimo (sem compressão), usado na cópia de segurança e nos arquivos Word.
 // Limite do formato: 4 GB no total.
 export async function* gerarZip(entradas) {
   const indice = [];
   let posicao = 0;
-  for (const { nome, caminho } of entradas) {
-    const dados = await fs.promises.readFile(caminho);
+  for (const { nome, caminho, dados: prontos } of entradas) {
+    const dados = prontos ?? await fs.promises.readFile(caminho);
     const nomeBytes = Buffer.from(nome, 'utf8');
     const crc = crc32(dados);
 

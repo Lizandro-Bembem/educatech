@@ -5,19 +5,26 @@ import { db, transacao } from './db.js';
 import { PASTA_ARQUIVOS, TIPOS, secaoPorSlug } from './config.js';
 import { normalizar, linkSeguro, enderecoIncorporado } from './util.js';
 import { ErroHttp } from './http.js';
+import { PUBLICOS, areaPorSlug } from './areas.js';
 
 const SELECIONAR = `SELECT c.*, k.nome AS categoria,
   (SELECT a.id FROM arquivos a WHERE a.conteudo_id = c.id AND a.extensao IN ('jpg','jpeg','png','gif','webp')
      ORDER BY a.id LIMIT 1) AS capa_id
   FROM conteudos c LEFT JOIN categorias k ON k.id = c.categoria_id`;
 
-export function listar({ secao, categoria, busca, somentePublicados = true, destaque, limite = 500, deslocamento = 0 } = {}) {
+// Índice de busca sem acentos.
+export const textoDeBusca = (c, categoria = '') => normalizar(
+  [c.titulo, c.resumo, c.texto, c.autoria, categoria, c.finalidade, c.publico, c.orientacoes_uso].join(' '));
+
+export function listar({ secao, categoria, area, publico, busca, somentePublicados = true, destaque, limite = 500, deslocamento = 0 } = {}) {
   const onde = [];
   const valores = [];
   if (somentePublicados) onde.push('c.publicado = 1');
   if (destaque) onde.push('c.destaque = 1');
   if (secao) { onde.push('c.secao = ?'); valores.push(secao); }
   if (categoria) { onde.push('c.categoria_id = ?'); valores.push(Number(categoria) || 0); }
+  if (area) { onde.push('c.area = ?'); valores.push(area); }
+  if (publico) { onde.push("c.publico IN (?, 'Todos os profissionais')"); valores.push(publico); }
   for (const termo of normalizar(busca || '').split(/\s+/).filter(Boolean)) {
     onde.push('instr(c.busca, ?) > 0');
     valores.push(termo);
@@ -49,6 +56,12 @@ function lerCampos(form) {
     link_url: texto('link_url', 500),
     publicado: form.get('publicado') ? 1 : 0,
     destaque: form.get('destaque') ? 1 : 0,
+    area: areaPorSlug(texto('area', 40))?.slug || '',
+    finalidade: texto('finalidade', 500),
+    publico: PUBLICOS.includes(texto('publico', 60)) ? texto('publico', 60) : '',
+    orientacoes_uso: texto('orientacoes_uso', 1000),
+    acesso: texto('acesso', 500),
+    autorizado: form.get('autorizado') ? 1 : 0,
   };
 }
 
@@ -56,6 +69,9 @@ function validar(c, enviados) {
   const erros = [];
   if (!secaoPorSlug(c.secao)) erros.push('Escolha a seção.');
   if (!c.titulo) erros.push('Informe o título.');
+  if (c.secao === 'praticas' && c.publicado && !c.autorizado) {
+    erros.push('Relatos de experiência só podem ser publicados após confirmar a análise e a autorização dos envolvidos.');
+  }
   if (c.video_url && !enderecoIncorporado(c.video_url)) erros.push('O link do vídeo deve ser do YouTube, Vimeo ou Google Drive.');
   if (c.link_url && !linkSeguro(c.link_url)) erros.push('O link externo deve começar com http:// ou https://.');
   for (const f of enviados) {
@@ -89,18 +105,19 @@ export async function salvar(id, form) {
     }
     const categoria = c.categoria_id
       ? db.prepare('SELECT nome FROM categorias WHERE id = ?').get(c.categoria_id).nome : '';
-    const busca = normalizar([c.titulo, c.resumo, c.texto, c.autoria, categoria].join(' '));
-    const valores = [c.secao, c.titulo, c.resumo, c.texto, c.categoria_id, c.autoria, c.video_url, c.link_url,
-      c.publicado, c.destaque, busca];
+    // As chaves de "campos" são os nomes das colunas (definidos em lerCampos).
+    const campos = { ...c, busca: textoDeBusca(c, categoria) };
+    const nomes = Object.keys(campos);
+    const valores = Object.values(campos);
 
     const novoId = transacao(() => {
       let alvo = id;
       if (alvo) {
-        db.prepare(`UPDATE conteudos SET secao=?, titulo=?, resumo=?, texto=?, categoria_id=?, autoria=?, video_url=?,
-          link_url=?, publicado=?, destaque=?, busca=?, atualizado_em=datetime('now') WHERE id=?`).run(...valores, alvo);
+        db.prepare(`UPDATE conteudos SET ${nomes.map((n) => `${n}=?`).join(', ')}, atualizado_em=datetime('now') WHERE id=?`)
+          .run(...valores, alvo);
       } else {
-        alvo = Number(db.prepare(`INSERT INTO conteudos (secao, titulo, resumo, texto, categoria_id, autoria, video_url,
-          link_url, publicado, destaque, busca) VALUES (?,?,?,?,?,?,?,?,?,?,?)`).run(...valores).lastInsertRowid);
+        alvo = Number(db.prepare(`INSERT INTO conteudos (${nomes.join(', ')}) VALUES (${nomes.map(() => '?').join(', ')})`)
+          .run(...valores).lastInsertRowid);
       }
       for (const a of removidos) db.prepare('DELETE FROM arquivos WHERE id = ?').run(a.id);
       for (const a of gravados) {

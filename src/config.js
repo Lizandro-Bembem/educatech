@@ -17,7 +17,7 @@ export const SECOES = [
   { slug: 'inteligencia-artificial', nome: 'Inteligência artificial', icone: '🤖', desc: 'Orientações para o uso crítico, ético e pedagógico da IA.' },
   { slug: 'atividades', nome: 'Atividades pedagógicas', icone: '✏️', desc: 'Atividades e materiais para usar em sala de aula.' },
   { slug: 'projetos', nome: 'Projetos da escola', icone: '🚀', desc: 'Projetos desenvolvidos no colégio.' },
-  { slug: 'praticas', nome: 'Práticas exitosas', icone: '🌟', desc: 'Experiências de professores que deram certo e podem inspirar.' },
+  { slug: 'praticas', nome: 'Práticas exitosas', icone: '🌟', desc: 'Relatos de experiências na EJA, previamente selecionados e autorizados.' },
 ];
 
 export const secaoPorSlug = (slug) => SECOES.find((s) => s.slug === slug);

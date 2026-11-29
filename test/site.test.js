@@ -8,7 +8,6 @@ import { crc32 } from 'node:zlib';
 
 const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'educatech-teste-'));
 process.env.PASTA_DADOS = pasta;
-process.env.CODIGO_INSTALACAO = 'codigo-de-teste';
 process.env.LIMITE_ENVIO_MB = '2';
 
 const { criarServidor } = await import('../src/app.js');
@@ -43,9 +42,9 @@ test('EducaTech de ponta a ponta', async (t) => {
 
   // Primeiro acesso
   assert.equal((await ir('/admin')).headers.get('location'), '/admin/instalar');
-  const errado = await enviar('/admin/instalar', { codigo: 'x', usuario: 'admin', senha: 'senha-muito-boa' });
-  assert.equal(errado.status, 403);
-  const criado = await enviar('/admin/instalar', { codigo: 'codigo-de-teste', usuario: 'admin', senha: 'senha-muito-boa' });
+  const errado = await enviar('/admin/instalar', { email: 'invalido', usuario: 'admin', senha: 'senha-muito-boa' });
+  assert.equal(errado.status, 400);
+  const criado = await enviar('/admin/instalar', { email: 'admin@exemplo.com', usuario: 'admin', senha: 'senha-muito-boa' });
   assert.equal(criado.status, 303);
   assert.match(criado.headers.get('set-cookie'), /HttpOnly; SameSite=Lax/);
   cookie = criado.headers.get('set-cookie').split(';')[0];
@@ -54,6 +53,10 @@ test('EducaTech de ponta a ponta', async (t) => {
   // Sem login não se acessa o painel; sem CSRF não se grava
   assert.equal((await anonimo('/admin/conteudos')).headers.get('location'), '/admin/entrar');
   assert.equal((await enviar('/admin/categorias', { csrf: 'falso', nome: 'Invasão' })).status, 403);
+
+  // Nome no topo só para quem está logado
+  assert.match(await (await ir('/')).text(), /usuario-logado">👤 admin</);
+  assert.doesNotMatch(await (await anonimo('/')).text(), /usuario-logado/);
 
   // Publicar com arquivo
   const pdf = new File(['%PDF-1.4 conteudo de teste'], 'Regimento da direção.pdf', { type: 'application/pdf' });

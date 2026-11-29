@@ -2,7 +2,6 @@ import os from 'node:os';
 import { PORTA, ENDERECO, PASTA_DADOS } from './src/config.js';
 import { criarServidor } from './src/app.js';
 import { existeAdmin } from './src/auth.js';
-import { CODIGO_INSTALACAO } from './src/rotas/admin.js';
 
 criarServidor().listen(PORTA, ENDERECO, () => {
   console.log(`\nEducaTech no ar: http://localhost:${PORTA}`);
@@ -13,7 +12,6 @@ criarServidor().listen(PORTA, ENDERECO, () => {
   }
   console.log(`Dados guardados em: ${PASTA_DADOS}`);
   if (!existeAdmin()) {
-    console.log(`\nPRIMEIRO ACESSO: abra http://localhost:${PORTA}/admin`);
-    console.log(`Código de instalação: ${CODIGO_INSTALACAO}\n`);
+    console.log(`\nPRIMEIRO ACESSO: crie a conta do administrador em http://localhost:${PORTA}/admin\n`);
   }
 });

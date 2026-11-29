@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src &#39;self&#39;; img-src &#39;self&#39; data:; frame-src &#39;self&#39; https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com; connect-src &#39;self&#39; https://hvvmtynrypumefwgmmxi.supabase.co; base-uri &#39;none&#39;; object-src &#39;none&#39;">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Meu espaço · EducaTech</title>
+  <meta name="description" content="EducaTech: ambiente digital de apoio à integração das tecnologias na Educação de Jovens e Adultos, para professores e gestão escolar.">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="estilo.css">
+  <script src="app.js" defer></script>
+  <script src="config.js" defer></script>
+  <script src="materiais.js" defer></script>
+  <script src="conta.js" defer></script>
+</head>
+<body class="">
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="topo">
+    <div class="faixa-acessibilidade"><div class="area">
+      
+      <span>Acessibilidade:</span>
+      <button type="button" data-acao="fonte-menor" aria-label="Diminuir o tamanho da letra">A−</button>
+      <button type="button" data-acao="fonte-maior" aria-label="Aumentar o tamanho da letra">A+</button>
+      <button type="button" data-acao="contraste">Alto contraste</button>
+    </div></div>
+    <div class="area topo-linha">
+      <a class="marca" href="index.html"><img src="logo.svg" alt="" width="40" height="40">
+  <span><strong>Educa<em>Tech</em></strong><small>C. E. Edvaldo Brandão Correia</small></span></a>
+      <form class="busca" action="biblioteca.html" role="search">
+        <input type="search" name="q" placeholder="O que você procura?" aria-label="Buscar no site" required>
+        <button>Buscar</button>
+      </form>
+    </div>
+    <nav class="menu" aria-label="Áreas do site"><div class="area">
+      <a href="index.html">Início</a>
+      <a href="gestao.html">Gestão escolar</a><a href="formacao.html">Formação docente</a>
+      <a href="biblioteca.html">Biblioteca</a>
+      <a href="inclusao.html">Inclusão e segurança</a>
+      <a href="secao-praticas.html">Experiências</a>
+      <a href="avaliacao.html">Avaliação</a>
+      <a href="sobre.html">Sobre</a>
+      <a href="meu-espaco.html" aria-current="page">Meu espaço</a>
+    </div></nav>
+  </header>
+  <main id="conteudo">
+  <div class="area leitura" id="meu-espaco">
+    <h1>Meu espaço</h1>
+    <noscript><p class="alerta erro">Esta página precisa de JavaScript ativado.</p></noscript>
+    <p class="convite alerta" hidden><a href="conta.html">Entre ou crie sua conta</a> para usar o seu espaço.</p>
+    <div class="ferramentas" hidden>
+      <p class="lead" id="saudacao"></p>
+      <div class="alerta aviso" id="pergunta-backup" hidden>
+        <p><strong>Restaurar backup do seu usuário?</strong></p>
+        <p>Não há nada salvo neste aparelho. Se você já tem um arquivo de backup, pode restaurá-lo agora.</p>
+        <p class="botoes"><button type="button" class="botao" data-restaurar>Sim, escolher o arquivo</button>
+          <button type="button" class="botao claro" id="agora-nao">Agora não</button></p>
+      </div>
+      <p class="alerta" id="resultado" role="status" hidden></p>
+
+      <h2>Backup</h2>
+      <p>Seus favoritos e anotações ficam somente neste aparelho. Salve um arquivo para não perder e para levar a outro aparelho.</p>
+      <p class="botoes">
+        <button type="button" class="botao" id="salvar-backup">⬇ Salvar backup</button>
+        <button type="button" class="botao claro" data-restaurar>⬆ Restaurar backup</button>
+      </p>
+      <input type="file" id="arquivo-backup" accept=".json,application/json" hidden>
+
+      <h2>Favoritos</h2>
+      <ul id="favoritos"></ul>
+      <h2>Minhas anotações</h2>
+      <ul id="anotacoes"></ul>
+
+      <h2>Este aparelho</h2>
+      <p class="botoes">
+        <button type="button" class="botao claro" id="ver-tutorial">Ver o tutorial</button>
+        <button type="button" class="botao claro" id="sair" hidden>Sair da conta</button>
+        <button type="button" class="botao vermelho" id="apagar">Apagar meus dados deste aparelho</button>
+      </p>
+      <p class="meta">Em computador compartilhado: salve o backup, apague os dados e saia da conta.</p>
+    </div>
+  </div></main>
+  <footer class="rodape"><div class="area">
+    <p><strong>EducaTech</strong> · Educação, tecnologia, inovação e colaboração docente.</p>
+    <p>Colégio Estadual Edvaldo Brandão Correia · Produto educacional de Mestrado – Universidade do Estado da Bahia (UNEB),
+      Tecnologia e Educação de Jovens e Adultos (EJA).</p>
+  </div></footer>
+</body>
+</html>

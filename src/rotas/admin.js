@@ -6,13 +6,13 @@ import { db, lerAjustes, salvarAjuste, AJUSTES_PADRAO } from '../db.js';
 import { PASTA_DADOS, PASTA_ARQUIVOS, LIMITE_ENVIO_MB, secaoPorSlug } from '../config.js';
 import * as auth from '../auth.js';
 import { listar, obter, arquivosDe, categorias, salvar, excluir } from '../conteudos.js';
-import { normalizar } from '../util.js';
+import { textoDeBusca } from '../conteudos.js';
+import { TEXTOS_AREAS } from '../areas.js';
+import { respostasRecebidas, emCsv } from '../avaliacao.js';
 import { gerarZip } from '../zip.js';
 import { ErroHttp, enviarHtml, redirecionar, cookies, definirCookie, ipDe, lerFormulario, transmitir } from '../http.js';
 import * as telas from '../views/admin.js';
 import { contarPorSecao } from './publico.js';
-
-export const CODIGO_INSTALACAO = process.env.CODIGO_INSTALACAO || crypto.randomBytes(5).toString('hex');
 
 const MENSAGENS = {
   salvo: 'Alterações salvas.',
@@ -27,21 +27,17 @@ const entrar = (req, res, usuarioId) => {
 async function instalar(req, res) {
   if (auth.existeAdmin()) return redirecionar(res, '/admin');
   if (req.method !== 'POST') return enviarHtml(res, telas.instalar());
-  const ip = ipDe(req);
-  if (auth.bloqueado(ip)) throw new ErroHttp(429, 'Muitas tentativas. Aguarde 15 minutos.');
   const form = await lerFormulario(req);
+  const email = String(form.get('email') || '').trim();
   const usuario = String(form.get('usuario') || '').trim();
   const senha = String(form.get('senha') || '');
-  if (!auth.iguais(String(form.get('codigo') || '').trim(), CODIGO_INSTALACAO)) {
-    auth.registrarFalha(ip);
-    return enviarHtml(res, telas.instalar({ erro: 'Código de instalação incorreto.' }), 403);
-  }
-  if (usuario.length < 3 || senha.length < auth.SENHA_MINIMA) {
-    return enviarHtml(res, telas.instalar({ erro: 'Usuário ou senha curtos demais.' }), 400);
-  }
+  let erro;
+  if (!auth.emailValido(email)) erro = 'Informe um e-mail válido.';
+  else if (usuario.length < 3 || senha.length < auth.SENHA_MINIMA) erro = 'Usuário ou senha curtos demais.';
+  if (erro) return enviarHtml(res, telas.instalar({ erro, email, usuario }), 400);
   if (auth.existeAdmin()) return redirecionar(res, '/admin');
-  const { lastInsertRowid } = db.prepare('INSERT INTO usuarios (usuario, senha) VALUES (?, ?)')
-    .run(usuario, auth.gerarHash(senha));
+  const { lastInsertRowid } = db.prepare('INSERT INTO usuarios (usuario, senha, email) VALUES (?, ?, ?)')
+    .run(usuario, auth.gerarHash(senha), email);
   entrar(req, res, lastInsertRowid);
 }
 
@@ -99,7 +95,7 @@ function salvarCategoria(sessao, res, id, form) {
     // Atualiza o índice de busca dos conteúdos desta categoria.
     const atualizar = db.prepare('UPDATE conteudos SET busca = ? WHERE id = ?');
     for (const c of db.prepare('SELECT * FROM conteudos WHERE categoria_id = ?').all(id)) {
-      atualizar.run(normalizar([c.titulo, c.resumo, c.texto, c.autoria, nome].join(' ')), c.id);
+      atualizar.run(textoDeBusca(c, nome), c.id);
     }
   } else {
     db.prepare('INSERT INTO categorias (nome) VALUES (?)').run(nome);
@@ -110,14 +106,16 @@ function salvarCategoria(sessao, res, id, form) {
 function mudarConta(sessao, res, form) {
   const usuario = String(form.get('usuario') || '').trim();
   const nova = String(form.get('nova') || '');
+  const email = String(form.get('email') || '').trim();
   let erro;
   if (!auth.conferirSenha(String(form.get('atual') || ''), sessao.senha)) erro = 'A senha atual está incorreta.';
+  else if (!auth.emailValido(email)) erro = 'Informe um e-mail válido.';
   else if (usuario.length < 3) erro = 'O usuário deve ter pelo menos 3 caracteres.';
   else if (nova && nova.length < auth.SENHA_MINIMA) erro = `A nova senha deve ter pelo menos ${auth.SENHA_MINIMA} caracteres.`;
   else if (nova !== String(form.get('repetir') || '')) erro = 'A repetição não confere com a nova senha.';
   if (erro) return enviarHtml(res, telas.conta({ sessao, erro }), 400);
-  db.prepare('UPDATE usuarios SET usuario = ?, senha = ? WHERE id = ?')
-    .run(usuario, nova ? auth.gerarHash(nova) : sessao.senha, sessao.usuario_id);
+  db.prepare('UPDATE usuarios SET usuario = ?, senha = ?, email = ? WHERE id = ?')
+    .run(usuario, nova ? auth.gerarHash(nova) : sessao.senha, email, sessao.usuario_id);
   // Trocar a senha desconecta os outros aparelhos.
   if (nova) {
     db.prepare('DELETE FROM sessoes WHERE usuario_id = ? AND token_hash <> ?').run(sessao.usuario_id, sessao.token_hash);
@@ -220,11 +218,58 @@ export async function rotaAdmin(req, res, url, sessao) {
   if (caminho === '/admin/textos') {
     if (post) {
       for (const chave of Object.keys(AJUSTES_PADRAO)) {
-        salvarAjuste(chave, String(form.get(chave) || '').trim().slice(0, 50_000));
+        if (!form.has(chave)) continue;
+        const valor = String(form.get(chave)).replaceAll('\r\n', '\n').trim().slice(0, 50_000);
+        // Texto de área vazio ou igual ao original: volta a usar o padrão do sistema.
+        if (Object.hasOwn(TEXTOS_AREAS, chave) && (!valor || valor === TEXTOS_AREAS[chave])) {
+          db.prepare('DELETE FROM ajustes WHERE chave = ?').run(chave);
+        } else salvarAjuste(chave, valor);
       }
       return redirecionar(res, '/admin/textos?ok=salvo');
     }
     return enviarHtml(res, telas.textos({ sessao, ajustes: lerAjustes(), mensagem }));
+  }
+
+  if (caminho === '/admin/avaliacao') {
+    let erro;
+    let ajustes = lerAjustes();
+    if (post) {
+      const termo = String(form.get('avaliacao_termo') || '').replaceAll('\r\n', '\n').trim().slice(0, 10_000);
+      const abrir = Boolean(form.get('aberta'));
+      if (abrir && !termo) erro = 'Para abrir o formulário, escreva o termo de participação.';
+      else if (abrir && !form.get('autorizado')) erro = 'Para abrir o formulário, confirme as autorizações éticas e institucionais.';
+      if (!erro) {
+        salvarAjuste('avaliacao_termo', termo);
+        salvarAjuste('avaliacao_aberta', abrir ? '1' : '');
+        return redirecionar(res, '/admin/avaliacao?ok=salvo');
+      }
+      ajustes = { ...ajustes, avaliacao_termo: termo };
+    }
+    return enviarHtml(res, telas.avaliacao({
+      sessao, ajustes, erro, mensagem, respostas: respostasRecebidas(),
+    }), erro ? 400 : 200);
+  }
+
+  if (caminho === '/admin/avaliacao/exportar') {
+    res.writeHead(200, {
+      'Content-Type': 'text/csv; charset=utf-8',
+      'Content-Disposition': 'attachment; filename="educatech-avaliacoes.csv"',
+      'Cache-Control': 'no-store',
+    });
+    return res.end(emCsv());
+  }
+
+  if ((m = caminho.match(/^\/admin\/avaliacao\/(\d+)\/excluir$/))) {
+    const id = Number(m[1]);
+    if (!db.prepare('SELECT 1 FROM avaliacoes WHERE id = ?').get(id)) throw new ErroHttp(404, 'Resposta não encontrada.');
+    if (post) {
+      db.prepare('DELETE FROM avaliacoes WHERE id = ?').run(id);
+      return redirecionar(res, '/admin/avaliacao?ok=excluido');
+    }
+    return enviarHtml(res, telas.confirmarExclusao({
+      sessao, titulo: `resposta nº ${id}`, acao: `/admin/avaliacao/${id}/excluir`, voltar: '/admin/avaliacao',
+      aviso: 'A resposta será apagada. Não é possível desfazer.',
+    }));
   }
 
   if (caminho === '/admin/conta') {

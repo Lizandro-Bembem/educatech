@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src &#39;self&#39;; img-src &#39;self&#39; data:; frame-src &#39;self&#39; https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com; connect-src &#39;self&#39; https://hvvmtynrypumefwgmmxi.supabase.co; base-uri &#39;none&#39;; object-src &#39;none&#39;">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Entrar ou criar conta · EducaTech</title>
+  <meta name="description" content="EducaTech: ambiente digital de apoio à integração das tecnologias na Educação de Jovens e Adultos, para professores e gestão escolar.">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="estilo.css">
+  <script src="app.js" defer></script>
+  <script src="config.js" defer></script>
+  <script src="materiais.js" defer></script>
+  <script src="conta.js" defer></script>
+</head>
+<body class="">
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="topo">
+    <div class="faixa-acessibilidade"><div class="area">
+      
+      <span>Acessibilidade:</span>
+      <button type="button" data-acao="fonte-menor" aria-label="Diminuir o tamanho da letra">A−</button>
+      <button type="button" data-acao="fonte-maior" aria-label="Aumentar o tamanho da letra">A+</button>
+      <button type="button" data-acao="contraste">Alto contraste</button>
+    </div></div>
+    <div class="area topo-linha">
+      <a class="marca" href="index.html"><img src="logo.svg" alt="" width="40" height="40">
+  <span><strong>Educa<em>Tech</em></strong><small>C. E. Edvaldo Brandão Correia</small></span></a>
+      <form class="busca" action="biblioteca.html" role="search">
+        <input type="search" name="q" placeholder="O que você procura?" aria-label="Buscar no site" required>
+        <button>Buscar</button>
+      </form>
+    </div>
+    <nav class="menu" aria-label="Áreas do site"><div class="area">
+      <a href="index.html">Início</a>
+      <a href="gestao.html">Gestão escolar</a><a href="formacao.html">Formação docente</a>
+      <a href="biblioteca.html">Biblioteca</a>
+      <a href="inclusao.html">Inclusão e segurança</a>
+      <a href="secao-praticas.html">Experiências</a>
+      <a href="avaliacao.html">Avaliação</a>
+      <a href="sobre.html">Sobre</a>
+      <a href="meu-espaco.html">Meu espaço</a>
+    </div></nav>
+  </header>
+  <main id="conteudo">
+  <div class="area leitura" id="conta">
+    <h1>Entrar ou criar conta</h1>
+    <p class="lead">A consulta ao site é livre. A conta serve para guardar favoritos e anotações e fazer seu backup.</p>
+    <p class="alerta aviso" id="sem-supabase" hidden>O cadastro ainda não foi configurado. Enquanto isso, use
+      <a href="meu-espaco.html">Meu espaço</a> sem conta.</p>
+    <p class="alerta" id="mensagem" role="status" hidden></p>
+    <noscript><p class="alerta erro">A conta precisa de JavaScript ativado.</p></noscript>
+
+    <form class="formulario" id="form-entrar" hidden>
+      <h2>Já tenho conta</h2>
+      <label>E-mail <input type="email" name="email" autocomplete="email" required></label>
+      <label>Senha <input type="password" name="senha" autocomplete="current-password" required></label>
+      <p class="botoes"><button class="botao">Entrar</button>
+        <button type="button" class="botao claro" id="esqueci">Esqueci a senha</button></p>
+    </form>
+
+    <form class="formulario" id="form-criar" hidden>
+      <h2>Primeiro cadastro</h2>
+      <label>Nome <input name="nome" autocomplete="name" required maxlength="100"></label>
+      <label>E-mail <input type="email" name="email" autocomplete="email" required></label>
+      <label>Senha (mínimo de 8 caracteres) <input type="password" name="senha" autocomplete="new-password" required minlength="8"></label>
+      <label class="opcao"><input type="checkbox" required> Concordo que meu nome e e-mail sejam guardados no serviço Supabase,
+        somente para o acesso ao EducaTech.</label>
+      <p><button class="botao">Criar conta</button></p>
+    </form>
+
+    <form class="formulario" id="form-senha" hidden>
+      <h2>Criar nova senha</h2>
+      <label>Nova senha <input type="password" name="senha" autocomplete="new-password" required minlength="8"></label>
+      <p><button class="botao">Salvar nova senha</button></p>
+    </form>
+  </div></main>
+  <footer class="rodape"><div class="area">
+    <p><strong>EducaTech</strong> · Educação, tecnologia, inovação e colaboração docente.</p>
+    <p>Colégio Estadual Edvaldo Brandão Correia · Produto educacional de Mestrado – Universidade do Estado da Bahia (UNEB),
+      Tecnologia e Educação de Jovens e Adultos (EJA).</p>
+  </div></footer>
+</body>
+</html>

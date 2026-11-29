@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { CONFIAR_PROXY } from './config.js';
@@ -25,7 +26,13 @@ export function cabecalhosSeguranca(res) {
 }
 
 export function enviarHtml(res, html, status = 200) {
-  res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+  const cabecalhos = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', Vary: 'Accept-Encoding' };
+  // Páginas compactadas carregam mais rápido em conexões limitadas.
+  if (/\bgzip\b/.test(res.req.headers['accept-encoding'] || '')) {
+    cabecalhos['Content-Encoding'] = 'gzip';
+    html = gzipSync(html);
+  }
+  res.writeHead(status, cabecalhos);
   res.end(html);
 }
 
@@ -80,6 +87,14 @@ export async function enviarArquivo(req, res, caminho, cabecalhos) {
     throw new ErroHttp(404, 'Arquivo não encontrado.');
   }
   if (!info.isFile()) throw new ErroHttp(404, 'Arquivo não encontrado.');
+
+  // Se o navegador já tem a mesma versão, não baixa de novo.
+  const etag = `"${info.size}-${Math.round(info.mtimeMs)}"`;
+  res.setHeader('ETag', etag);
+  if (req.headers['if-none-match'] === etag) {
+    res.writeHead(304, { 'Cache-Control': cabecalhos['Cache-Control'] });
+    return res.end();
+  }
 
   let inicio = 0;
   let fim = info.size - 1;

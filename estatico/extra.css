@@ -1,0 +1,10 @@
+
+/* Site sem servidor */
+[hidden] { display: none !important; }
+a.usuario-logado { color: #fff; text-decoration: none; }
+.tutorial { background: var(--papel); border: 2px solid var(--ambar); border-radius: var(--raio); padding: 0 1.2rem 1.2rem; margin-top: 1rem; animation: descer .5s ease-out; }
+.tutorial li { margin-bottom: .35rem; }
+@keyframes descer { from { opacity: 0; transform: translateY(-2rem); } }
+@media (prefers-reduced-motion: reduce) { .tutorial { animation: none; } }
+.meu-material textarea { display: block; width: 100%; margin-top: .3rem; }
+#form-criar, #form-entrar { margin-bottom: 2rem; }
